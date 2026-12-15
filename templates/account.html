@@ -1,0 +1,47 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account settings · Drying Rack</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+<link rel="manifest" href="{% static 'manifest.json' %}">
+<link rel="apple-touch-icon" href="{% static 'icon-180.png' %}">
+<meta name="theme-color" content="#07131b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drying Rack">
+</head><body>
+<header class="abar"><a href="{% url 'index' %}">‹ Back to dashboard</a><a href="{% url 'landing' %}">Home page</a></header>
+<main class="acct">
+  <section class="who">
+    <div class="badge" aria-hidden="true">{{ request.user.username|slice:":1" }}</div>
+    <div><h1>{{ request.user.username }}</h1><span>{{ role|title }} account</span></div>
+  </section>
+  {% for m in messages %}<p class="done" role="status">{{ m }}</p>{% endfor %}
+
+  <div class="agrid">
+  <form method="post" class="lcard">{% csrf_token %}
+    <h2>Username</h2>
+    <input type="hidden" name="action" value="username">
+    <p><label for="id_username">New username</label>{{ name_form.username }}{% for e in name_form.username.errors %}<span class="err">{{ e }}</span>{% endfor %}</p>
+    <p><label for="id_current_password">Your password</label>{{ name_form.current_password }}{% for e in name_form.current_password.errors %}<span class="err">{{ e }}</span>{% endfor %}</p>
+    <button class="pri" type="submit">Save username</button>
+  </form>
+
+  <form method="post" class="lcard">{% csrf_token %}
+    <h2>Password</h2>
+    <input type="hidden" name="action" value="password">
+    <p><label for="id_old_password">Current password</label>{{ pass_form.old_password }}{% for e in pass_form.old_password.errors %}<span class="err">{{ e }}</span>{% endfor %}</p>
+    <p><label for="id_new_password1">New password (at least 8 characters)</label>{{ pass_form.new_password1 }}{% for e in pass_form.new_password1.errors %}<span class="err">{{ e }}</span>{% endfor %}</p>
+    <p><label for="id_new_password2">Confirm new password</label>{{ pass_form.new_password2 }}{% for e in pass_form.new_password2.errors %}<span class="err">{{ e }}</span>{% endfor %}</p>
+    <button class="pri" type="submit">Change password</button>
+  </form>
+  </div>
+</main>
+<script>
+document.querySelectorAll('input[type=password]').forEach(function(i){
+  var b=document.createElement('button');b.type='button';b.className='peek';b.textContent='Show';
+  b.onclick=function(){var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'};
+  var w=document.createElement('div');w.className='pwbox';i.before(w);w.append(i,b);
+});
+</script>
+</body></html>

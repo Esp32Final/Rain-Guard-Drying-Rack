@@ -1,0 +1,185 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drying Rack · Automatic rain cover</title>
+<meta name="description" content="An ESP32 rain cover that closes by itself when it rains or gets dark, with a live web dashboard.">
+<link rel="stylesheet" href="{% static 'landing.css' %}">
+<link rel="manifest" href="{% static 'manifest.json' %}">
+<link rel="apple-touch-icon" href="{% static 'icon-180.png' %}">
+<meta name="theme-color" content="#07131b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drying Rack">
+</head><body>
+
+<header class="nav">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6M8 14v6M12 16v6"/></svg><b>DRYING RACK</b></a>
+  <nav>
+    <a href="#features">Features</a><a href="#how">How it works</a><a href="#parts">Hardware</a><a href="#team">Team</a>
+    {% if user.is_authenticated %}<a class="btn pri" href="{% url 'index' %}">Open dashboard</a>
+    {% else %}<a class="btn pri" href="{% url 'login' %}" data-open="login">Log in</a><a class="btn pri" href="{% url 'signup' %}" data-open="signup">Sign up</a>{% endif %}
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="rain" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow">Group 1 · IoT · CS2A</p>
+    <h1>Your laundry stays dry,<br>even when you are not home.</h1>
+    <p class="lead">An ESP32 rain cover for a drying rack. It closes by itself when it rains or gets dark, opens again when it is dry and bright, and you can watch and control it from anywhere on this website.</p>
+    <div class="cta">
+      {% if user.is_authenticated %}<a class="btn pri big" href="{% url 'index' %}">Open dashboard</a>
+      {% else %}<a class="btn pri big" href="{% url 'signup' %}" data-open="signup">Create account</a><a class="btn pri big" href="{% url 'login' %}" data-open="login">Log in</a>{% endif %}
+      <a class="btn big" href="#how">See how it works</a>
+    </div>
+    <ul class="chips"><li>Rain sensor</li><li>Light sensor</li><li>Live online / offline status</li><li>Power bank powered</li></ul>
+  </div>
+</section>
+
+<section id="features" class="sect"><div class="wrap">
+  <h2>What it does</h2>
+  <div class="grid">
+    <article class="fc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6M8 14v6M12 16v6"/></svg></span><h3>Closes when it rains</h3><p>A rain sensor tells the servo to swing the cover over your clothes. A buzzer sounds so you know it moved.</p></article>
+    <article class="fc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><h3>Protects at night</h3><p>A light sensor closes the cover when it gets dark, so night dew does not soak the clothes.</p></article>
+    <article class="fc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/></svg></span><h3>Control from the web</h3><p>Open or close the cover from your phone or computer. The dashboard shows live sensor readings and a log of what happened.</p></article>
+    <article class="fc"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span><h3>Status on the device</h3><p>Green and red LEDs, a 1602 LCD shows online or offline, the readings, right on the rack.</p></article>
+    <article class="fc"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span><h3>Admin and consumer</h3><p>Admins manage devices and accounts. Consumers can watch the rack and open or close the cover, nothing more.</p></article>
+    <article class="fc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg></span><h3>Runs on a power bank</h3><p>Plug it into any 5 V 2 A power bank, with an on/off switch in the cable, and it keeps working away from a wall socket.</p></article>
+  </div>
+</div></section>
+
+<section id="how" class="sect alt"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>1</b><div><h3>The rack senses</h3><p>The ESP32 reads the rain and light sensors every half second and decides whether the cover should be open or closed.</p></div></li>
+    <li><b>2</b><div><h3>It talks to the website</h3><p>Every 5 seconds the ESP32 sends its readings to the Django server and receives any waiting command, so no port forwarding is needed.</p></div></li>
+    <li><b>3</b><div><h3>You see and control it</h3><p>The dashboard shows online or offline, the sensors and the cover. A command you send reaches the rack within about 5 seconds.</p></div></li>
+  </ol>
+</div></section>
+
+<section id="parts" class="sect"><div class="wrap">
+  <h2>Hardware and software</h2>
+  <div class="parts">
+    <div><h3>On the rack</h3><ul><li>ESP32 board</li><li>MG996R servo (the cover hinge)</li><li>Rain sensor and LDR light sensor</li><li>Buzzer</li><li>1602 (16x2) LCD</li><li>Potentiometer (LCD contrast)</li><li>Green and red status LEDs</li><li>Power bank and a USB cable with an ON/OFF switch</li></ul></div>
+    <div><h3>On the website</h3><ul><li>HTML, CSS and JavaScript</li><li>Python with Django</li><li>SQLite database</li><li>Hosted on PythonAnywhere</li><li>Git and GitHub</li></ul></div>
+  </div>
+</div></section>
+
+<section id="team" class="sect alt"><div class="wrap">
+  <h2>Meet the team</h2>
+  <p class="muted">Group 1 IoT, CS2A second year.</p>
+  <ul class="members">
+    <li><span class="av" style="--h:175">RR</span><div><b>Rey Brian Rosales</b><small>CS2A, second year</small></div></li>
+    <li><span class="av" style="--h:215">BF</span><div><b>Bryan Kenneth Felias</b><small>CS2A, second year</small></div></li>
+    <li><span class="av" style="--h:265">MB</span><div><b>MelchoriePet Bou</b><small>CS2A, second year</small></div></li>
+    <li><span class="av" style="--h:330">RC</span><div><b>R-Jay Custorio</b><small>CS2A, second year</small></div></li>
+    <li><span class="av" style="--h:20">RL</span><div><b>Rizza Lazaga</b><small>CS2A, second year</small></div></li>
+    <li><span class="av" style="--h:45">RS</span><div><b>Rocel Salanio</b><small>CS2A, second year</small></div></li>
+  </ul>
+</div></section>
+
+<footer class="foot">DRYING RACK · AUTOMATIC RAIN COVER</footer>
+
+{% if not user.is_authenticated %}
+<dialog class="auth" id="auth-login" aria-labelledby="t-login"{% if modal == "login" %} open{% endif %}>
+  <div class="box">
+    <a class="x" href="/" aria-label="Close">&times;</a>
+    <h2 id="t-login">Log in</h2>
+    <p class="muted2">Log in to manage your devices.</p>
+    {% if request.GET.reset %}<p class="ok" role="status">Password changed. Log in with your new one.</p>{% endif %}
+    <form method="post" action="{% url 'login' %}">{% csrf_token %}
+      {% if modal == "login" and form.errors %}<p class="err" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}
+      <label for="l-user">Username</label>
+      <input id="l-user" name="username" autocomplete="username" autocapitalize="none" required value="{% if modal == 'login' %}{{ form.username.value|default:'' }}{% endif %}">
+      <label for="l-pass">Password</label>
+      <input id="l-pass" name="password" type="password" autocomplete="current-password" required>
+      <p class="forgot"><a href="{% url 'reset_password' %}" data-open="reset">Forgot password?</a></p>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn pri" type="submit">Log in</button>
+    </form>
+    <p class="alt">New here? <a href="{% url 'signup' %}" data-open="signup">Create an account</a></p>
+  </div>
+</dialog>
+<dialog class="auth" id="auth-signup" aria-labelledby="t-signup"{% if modal == "signup" %} open{% endif %}>
+  <div class="box">
+    <a class="x" href="/" aria-label="Close">&times;</a>
+    <h2 id="t-signup">Create account</h2>
+    <p class="muted2">Create your account to manage your device.</p>
+    <form method="post" action="{% url 'signup' %}">{% csrf_token %}
+      {% if modal == "signup" and form.errors %}<div class="err" role="alert">{% for field in form %}{% for e in field.errors %}<p>{{ e }}</p>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+      <label for="s-user">Username</label>
+      <input id="s-user" name="username" maxlength="150" autocomplete="username" autocapitalize="none" required value="{% if modal == 'signup' %}{{ form.username.value|default:'' }}{% endif %}">
+      <label for="s-p1">Password (at least 8 characters)</label>
+      <input id="s-p1" name="password1" type="password" autocomplete="new-password" required>
+      <label for="s-p2">Confirm password</label>
+      <input id="s-p2" name="password2" type="password" autocomplete="new-password" required>
+      <button class="btn pri" type="submit">Create account</button>
+    </form>
+    <p class="alt">Already have an account? <a href="{% url 'login' %}" data-open="login">Log in</a></p>
+  </div>
+</dialog>
+<dialog class="auth" id="auth-reset" aria-labelledby="t-reset"{% if modal == "reset" %} open{% endif %}>
+  <div class="box">
+    <a class="x" href="/" aria-label="Close">&times;</a>
+    <h2 id="t-reset">Reset password</h2>
+    <p class="muted2">Use the pairing code on your product's box. No code or no linked rack? Ask the admin.</p>
+    <form method="post" action="{% url 'reset_password' %}">{% csrf_token %}
+      {% if modal == "reset" and form.errors %}<div class="err" role="alert">{% for field in form %}{% for e in field.errors %}<p>{{ e }}</p>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+      <label for="r-user">Username</label>
+      <input id="r-user" name="username" autocomplete="username" autocapitalize="none" required value="{% if modal == 'reset' %}{{ form.username.value|default:'' }}{% endif %}">
+      <label for="r-code">Pairing code</label>
+      <input id="r-code" name="code" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" required>
+      <label for="r-p1">New password (at least 8 characters)</label>
+      <input id="r-p1" name="password1" type="password" autocomplete="new-password" required>
+      <label for="r-p2">Confirm new password</label>
+      <input id="r-p2" name="password2" type="password" autocomplete="new-password" required>
+      <button class="btn pri" type="submit">Change password</button>
+    </form>
+    <p class="alt"><a href="{% url 'login' %}" data-open="login">Back to log in</a></p>
+  </div>
+</dialog>
+{% endif %}
+
+<script>
+document.querySelector('.rain').innerHTML=Array.from({length:30},function(){return '<i style="left:'+(Math.random()*100)+'%;animation-delay:'+Math.random().toFixed(2)+'s"></i>'}).join('');
+
+(function(){
+  var boxes=document.querySelectorAll('dialog.auth');
+  if(!boxes.length||!boxes[0].showModal)return;
+  function open(name){
+    boxes.forEach(function(d){if(d.open)d.close()});
+    var d=document.getElementById('auth-'+name);
+    d.showModal();
+    d.querySelector('input:not([type=hidden])').focus();
+  }
+  function reset(){if(location.pathname!=='/')history.replaceState(null,'','/')}
+  boxes.forEach(function(d){
+    d.querySelectorAll('input[type=password]').forEach(function(i){
+      var w=document.createElement('div'),b=document.createElement('button');
+      w.className='pw';b.type='button';b.textContent='Show';b.setAttribute('aria-label','Show password');
+      i.parentNode.insertBefore(w,i);w.appendChild(i);w.appendChild(b);
+      b.addEventListener('click',function(){
+        var show=i.type==='password';
+        i.type=show?'text':'password';b.textContent=show?'Hide':'Show';
+        b.setAttribute('aria-label',(show?'Hide':'Show')+' password');
+      });
+    });
+  });
+  var first=document.querySelector('dialog.auth[open]');
+  if(first){first.removeAttribute('open');open(first.id.slice(5))}
+  document.querySelectorAll('[data-open]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+      e.preventDefault();open(a.dataset.open);
+    });
+  });
+  boxes.forEach(function(d){
+    var down=null;
+    d.addEventListener('mousedown',function(e){down=e.target});
+    d.addEventListener('click',function(e){if(e.target===d&&down===d){d.close();reset()}});
+    d.addEventListener('cancel',reset);
+    d.querySelector('.x').addEventListener('click',function(e){e.preventDefault();d.close();reset()});
+  });
+})();
+</script>
+</body></html>

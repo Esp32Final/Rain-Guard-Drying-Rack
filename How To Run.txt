@@ -1,0 +1,60 @@
+Copy This one by one 
+
+Login: create your own with  python manage.py createsuperuser
+
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py makemigrations devices
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 0.0.0.0:8000
+
+Run
+http://127.0.0.1:8000/   (landing page)  ->  Log in (pop up)  ->  /dashboard/
+
+(If "venv\Scripts\activate" is not found, you are in the wrong folder. Run it from the folder that contains
+the venv folder, then cd into this project. You can also skip activating and just run  python manage.py ...)
+
+After updating the files (battery, roles, owners, pairing codes), run ONCE:
+python manage.py migrate
+
+No New Device just start
+venv\Scripts\activate
+python manage.py runserver
+http://127.0.0.1:8000
+
+
+Check Username:
+python manage.py shell
+
+from django.contrib.auth.models import User
+print(list(User.objects.values_list("username", flat=True)))
+
+Change Username:
+python manage.py shell
+
+u = User.objects.get(username="YOURUSERNAME")
+u.username = "NewName"
+u.save()
+exit()
+
+
+Selling a rack (admin):
+1. Log in as admin, press Add device, copy the API key into the ESP32.
+2. Open the rack > Device Settings: the Customer pairing code is there. Write it on the box.
+3. The buyer signs up on the website, presses Link my device and types the code.
+4. The buyer only changes Wi-Fi from the rack's DryingRack-Setup hotspot (192.168.4.1).
+
+Test it on your phone (same Wi-Fi as the computer):
+1. python manage.py runserver 0.0.0.0:8000
+2. In a second terminal run  ipconfig  and copy the IPv4 Address
+3. On the phone open  http://THAT-ADDRESS:8000
+For Add to Home screen use the https PythonAnywhere address instead.
+
+Forgot a password (no email needed):
+- Buyer: Log in pop up > Forgot password? > username + pairing code from the box + new password.
+- Admin: Users page > Edit the user > type a new password. For yourself:  python manage.py changepassword YOURUSERNAME
+
+Giving a rack to a user by hand (admin): Users > Edit > "Add a rack by pairing code".
+Type an existing code, or make your own (8 letters / numbers). A new code creates a new rack.
